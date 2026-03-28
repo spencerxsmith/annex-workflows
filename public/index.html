@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Annex Wealth Management — Agentic AI Workflow Architecture</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #f8f9fb; color: #1a1a2e; }
+
+  /* Navigation */
+  .nav { background: #3d4a5c; padding: 0 32px; display: flex; align-items: center; height: 56px; gap: 32px; }
+  .nav-brand { color: #fff; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; opacity: 0.7; }
+  .nav-brand span { color: #e5a800; }
+  .nav-tabs { display: flex; gap: 4px; height: 100%; }
+  .nav-tab { background: none; border: none; color: rgba(255,255,255,0.6); font-family: inherit; font-size: 13px; font-weight: 600; padding: 0 20px; cursor: pointer; position: relative; transition: color 0.2s; height: 100%; display: flex; align-items: center; }
+  .nav-tab:hover { color: rgba(255,255,255,0.9); }
+  .nav-tab.active { color: #fff; }
+  .nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 12px; right: 12px; height: 3px; background: #e5a800; border-radius: 2px 2px 0 0; }
+
+  /* Layout */
+  .page { display: none; padding: 36px 40px 60px; max-width: 1060px; margin: 0 auto; }
+  .page.active { display: block; }
+  .page-title { font-size: 22px; font-weight: 700; color: #3d4a5c; margin-bottom: 6px; }
+  .page-subtitle { font-size: 14px; color: #4a4a5a; line-height: 1.6; margin-bottom: 32px; max-width: 780px; }
+
+  /* Phase blocks */
+  .phase { margin-bottom: 28px; }
+  .phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .phase-num { width: 30px; height: 30px; border-radius: 50%; background: #3d4a5c; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
+  .phase-label { font-size: 14px; font-weight: 700; color: #3d4a5c; text-transform: uppercase; letter-spacing: 0.5px; }
+  .tag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .tag-auto { background: #e8f5e9; color: #2e7d32; }
+  .tag-human { background: #fff3e0; color: #e65100; }
+  .tag-rules { background: #e3f2fd; color: #1565c0; }
+
+  /* Flow cards */
+  .flow-row { display: flex; gap: 12px; margin-left: 40px; }
+  .card { flex: 1; border: 1.5px solid #e0e0e0; border-radius: 8px; padding: 16px; background: #fff; transition: border-color 0.2s, box-shadow 0.2s; }
+  .card:hover { border-color: #e5a800; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card .c-title { font-size: 12px; font-weight: 700; color: #3d4a5c; margin-bottom: 5px; }
+  .card .c-desc { font-size: 11.5px; color: #4a4a5a; line-height: 1.55; }
+  .card.source { border-left: 3px solid #3d4a5c; }
+  .card.process { border-left: 3px solid #e5a800; }
+  .card.output { border-left: 3px solid #2e7d32; }
+  .card.review { border-left: 3px solid #e65100; }
+  .card.decision { border-left: 3px solid #1565c0; }
+
+  /* Connector */
+  .connector { display: flex; align-items: center; justify-content: center; margin: 10px 0 10px 40px; color: #bbb; }
+  .connector svg { width: 18px; height: 18px; }
+
+  /* Buckets */
+  .buckets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-left: 40px; }
+  .bucket { text-align: center; padding: 10px 6px; border-radius: 6px; border: 1.5px solid #e0e0e0; background: #fff; }
+  .bucket .b-label { font-size: 10.5px; font-weight: 600; color: #3d4a5c; line-height: 1.35; }
+  .bucket.ok { border-color: #c8e6c9; background: #f1f8f1; }
+  .bucket.flag { border-color: #ffcdd2; background: #fff5f5; }
+
+  /* Decision tree */
+  .tree { margin-left: 40px; }
+  .tree-level { margin-bottom: 16px; }
+  .tree-question { font-size: 12px; font-weight: 700; color: #3d4a5c; margin-bottom: 8px; padding-left: 2px; }
+  .tree-options { display: flex; gap: 10px; }
+  .tree-opt { flex: 1; padding: 12px 14px; border-radius: 7px; border: 1.5px solid #e0e0e0; background: #fff; transition: border-color 0.2s; cursor: default; }
+  .tree-opt:hover { border-color: #e5a800; }
+  .tree-opt .to-label { font-size: 11px; font-weight: 700; color: #1565c0; margin-bottom: 3px; }
+  .tree-opt .to-desc { font-size: 11px; color: #4a4a5a; line-height: 1.45; }
+  .tree-opt.highlight { border-color: #e5a800; background: #fffdf5; }
+
+  /* Stack note */
+  .stack-note { margin-left: 40px; margin-top: 20px; padding: 14px 16px; border-radius: 7px; background: #f5f6f8; border: 1px solid #e0e0e0; }
+  .stack-note .sn-title { font-size: 11px; font-weight: 700; color: #3d4a5c; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stack-note .sn-text { font-size: 12px; color: #4a4a5a; line-height: 1.6; }
+
+  /* Talking points */
+  .talking-points { margin-left: 40px; margin-top: 20px; padding: 14px 16px; border-radius: 7px; background: #fffdf5; border: 1px solid #f0e6c8; }
+  .talking-points .tp-title { font-size: 11px; font-weight: 700; color: #b8860b; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .talking-points .tp-item { font-size: 12px; color: #4a4a5a; line-height: 1.6; margin-bottom: 4px; padding-left: 14px; position: relative; }
+  .talking-points .tp-item::before { content: '\203A'; position: absolute; left: 0; color: #e5a800; font-weight: 700; }
+
+  /* RMD-specific: rule matrix */
+  .rule-matrix { margin-left: 40px; border-collapse: collapse; width: calc(100% - 40px); margin-top: 4px; }
+  .rule-matrix th { background: #3d4a5c; color: #fff; font-size: 11px; font-weight: 600; padding: 9px 12px; text-align: left; }
+  .rule-matrix td { font-size: 11px; color: #1a1a2e; padding: 9px 12px; border-bottom: 1px solid #e0e0e0; line-height: 1.45; }
+  .rule-matrix tr:nth-child(odd) td { background: #f5f6f8; }
+  .rule-matrix tr:nth-child(even) td { background: #fff; }
+  .rule-matrix .method { font-weight: 600; color: #1565c0; }
+
+  @media (max-width: 768px) {
+    .flow-row, .tree-options { flex-direction: column; }
+    .buckets { grid-template-columns: repeat(3, 1fr); }
+    .nav { padding: 0 16px; gap: 16px; }
+    .page { padding: 24px 20px 40px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand"><span>A</span>mpliph<span>I</span></div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('dist')">Distribution Reconciliation</button>
+    <button class="nav-tab" onclick="showPage('rmd')">Inherited IRA RMD</button>
+    <button class="nav-tab" onclick="showPage('arch')">Combined Architecture</button>
+  </div>
+</nav>
+
+<!-- ============================================ -->
+<!-- USE CASE 1: DISTRIBUTION RECONCILIATION      -->
+<!-- ============================================ -->
+<div id="page-dist" class="page active">
+  <h1 class="page-title">Use Case 1: Recurring Distribution Reconciliation</h1>
+  <p class="page-subtitle">Replace the manual monthly audit of thousands of client cash disbursements with an agentic workflow that matches expected distributions against actual custodian records and routes exceptions for human review.</p>
+
+  <!-- Phase 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <span class="phase-label">Data Ingestion</span>
+      <span class="tag tag-auto">Automated</span>
+    </div>
+    <div class="flow-row">
+      <div class="card source">
+        <div class="c-title">Expected Distributions</div>
+        <div class="c-desc">Scheduled disbursement amounts, dates, and client IDs from the portfolio management or financial planning system (Black Diamond, eMoney, or similar).</div>
+      </div>
+      <div class="card source">
+        <div class="c-title">Actual Disbursements</div>
+        <div class="c-desc">Confirmed transaction records from custodian feed (Schwab, Fidelity, Pershing) with settlement dates, amounts, and account references.</div>
+      </div>
+      <div class="card process">
+        <div class="c-title">Fabric Data Lake</div>
+        <div class="c-desc">Both feeds land in Microsoft Fabric. Normalized to a common schema: client ID, account, amount, date, distribution type. Ready for matching.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Phase 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <span class="phase-label">Record Matching &amp; Classification</span>
+      <span class="tag tag-auto">Automated</span>
+    </div>
+    <div class="flow-row">
+      <div class="card process">
+        <div class="c-title">Power Automate Matching Engine</div>
+        <div class="c-desc">Join expected vs. actual on client ID + account number. Compare amount (within configurable tolerance, e.g. +/- $0.50) and date (within configurable window, e.g. +/- 2 business days). Every record is classified into one of five outcomes:</div>
+      </div>
+    </div>
+    <div style="height: 10px;"></div>
+    <div class="buckets">
+      <div class="bucket ok"><div class="b-label">Confirmed Match</div></div>
+      <div class="bucket flag"><div class="b-label">Amount Mismatch</div></div>
+      <div class="bucket flag"><div class="b-label">Missing Distribution</div></div>
+      <div class="bucket flag"><div class="b-label">Unexpected Distribution</div></div>
+      <div class="bucket flag"><div class="b-label">Timing Discrepancy</div></div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Phase 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <span class="phase-label">Exception Routing &amp; Review</span>
+      <span class="tag tag-human">Human-in-Loop</span>
+    </div>
+    <div class="flow-row">
+      <div class="card output">
+        <div class="c-title">Auto-Confirmed</div>
+        <div class="c-desc">Matched records are logged automatically. No human action needed. Provides a compliance-ready audit trail proving reconciliation was performed.</div>
+      </div>
+      <div class="card review">
+        <div class="c-title">Exception Queue</div>
+        <div class="c-desc">Flagged items routed to a prioritized review queue (sorted by dollar variance and discrepancy type). Reviewer resolves, escalates, or marks as acceptable variance.</div>
+      </div>
+      <div class="card output">
+        <div class="c-title">Monthly Summary</div>
+        <div class="c-desc">Dashboard: total distributions processed, match rate, exceptions by type, resolution status, and trend over time. Ready for compliance reporting.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-note">
+    <div class="sn-title">Technology Stack</div>
+    <div class="sn-text">Microsoft Fabric (data lake + normalization) → Power Automate (orchestration + matching logic) → AI Builder (edge-case classification where simple rules aren't sufficient) → Power BI or Teams (exception dashboard + real-time alerts)</div>
+  </div>
+
+  <div class="talking-points">
+    <div class="tp-title">Key Questions for This Block</div>
+    <div class="tp-item">Where do expected distribution schedules live today, and in what format?</div>
+    <div class="tp-item">What tolerance thresholds make sense (dollar amount, date window)?</div>
+    <div class="tp-item">What does a typical discrepancy look like, and what's the current error rate?</div>
+    <div class="tp-item">Who reviews exceptions today, and how long does the monthly cycle take?</div>
+    <div class="tp-item">What's the desired output: email alerts, dashboard, exception report, or all three?</div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- USE CASE 2: INHERITED IRA RMD                -->
+<!-- ============================================ -->
+<div id="page-rmd" class="page">
+  <h1 class="page-title">Use Case 2: Inherited IRA RMD Calculations</h1>
+  <p class="page-subtitle">Automate the complex rules engine behind inherited IRA Required Minimum Distributions, including SECURE Act and SECURE 2.0 transition logic, beneficiary classification, and life expectancy table lookups. The system calculates, monitors deadlines, and flags compliance risks.</p>
+
+  <!-- Phase 1: Inputs -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <span class="phase-label">Data Collection</span>
+      <span class="tag tag-auto">Automated</span>
+    </div>
+    <div class="flow-row">
+      <div class="card source">
+        <div class="c-title">Account &amp; Owner Data</div>
+        <div class="c-desc">Account type (Traditional IRA, Roth IRA), original owner date of death, owner's age at death, whether owner had reached their Required Beginning Date (RBD).</div>
+      </div>
+      <div class="card source">
+        <div class="c-title">Beneficiary Data</div>
+        <div class="c-desc">Beneficiary identity, relationship to owner, age, disability/chronic illness status. Determines classification as Eligible Designated (EDB), Designated (DB), or Non-Designated (NDB).</div>
+      </div>
+      <div class="card source">
+        <div class="c-title">Account Balances</div>
+        <div class="c-desc">Prior year-end balance for each inherited account (from custodian feed). Required input for the actual RMD dollar calculation.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Phase 2: Decision Tree -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <span class="phase-label">Rules Engine &mdash; Beneficiary Classification</span>
+      <span class="tag tag-rules">Rules-Based</span>
+    </div>
+
+    <div class="tree">
+      <div class="tree-level">
+        <div class="tree-question">When did the original owner die?</div>
+        <div class="tree-options">
+          <div class="tree-opt">
+            <div class="to-label">Before 2020</div>
+            <div class="to-desc">Pre-SECURE Act rules. Stretch IRA available for all designated beneficiaries using life expectancy method.</div>
+          </div>
+          <div class="tree-opt highlight">
+            <div class="to-label">2020 or Later</div>
+            <div class="to-desc">SECURE Act / SECURE 2.0 rules apply. Distribution method depends on beneficiary classification and whether owner died before or after RBD.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tree-level">
+        <div class="tree-question">For deaths 2020+: What type of beneficiary?</div>
+        <div class="tree-options">
+          <div class="tree-opt">
+            <div class="to-label">Eligible Designated (EDB)</div>
+            <div class="to-desc">Surviving spouse, minor child of owner, disabled or chronically ill individual, person not more than 10 years younger. Can use life expectancy (stretch) method.</div>
+          </div>
+          <div class="tree-opt">
+            <div class="to-label">Designated (DB)</div>
+            <div class="to-desc">Any named individual beneficiary who is not an EDB. Subject to the 10-year rule. Annual RMDs may be required if owner died after RBD.</div>
+          </div>
+          <div class="tree-opt">
+            <div class="to-label">Non-Designated (NDB)</div>
+            <div class="to-desc">Estate, charity, non-qualifying trust. 5-year rule (if death before RBD) or remaining life expectancy of deceased (if death after RBD).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Phase 2b: Rule Matrix -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <span class="phase-label">Distribution Method Matrix (Deaths 2020+)</span>
+      <span class="tag tag-rules">Rules-Based</span>
+    </div>
+    <table class="rule-matrix">
+      <thead>
+        <tr>
+          <th>Beneficiary Type</th>
+          <th>Owner Died Before RBD</th>
+          <th>Owner Died After RBD</th>
+          <th>Life Expectancy Table</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>EDB: Surviving Spouse</strong></td>
+          <td class="method">Life expectancy (stretch) or 10-year</td>
+          <td class="method">Life expectancy (stretch) or 10-year</td>
+          <td>Single Life (recalculated annually)</td>
+        </tr>
+        <tr>
+          <td><strong>EDB: Minor Child</strong></td>
+          <td class="method">Life expectancy until majority, then 10-year clock starts</td>
+          <td class="method">Life expectancy until majority, then 10-year clock starts</td>
+          <td>Single Life (reduced by 1 each year)</td>
+        </tr>
+        <tr>
+          <td><strong>EDB: Disabled / Chronically Ill</strong></td>
+          <td class="method">Life expectancy (stretch)</td>
+          <td class="method">Life expectancy (stretch)</td>
+          <td>Single Life (reduced by 1 each year)</td>
+        </tr>
+        <tr>
+          <td><strong>Designated Beneficiary</strong></td>
+          <td class="method">10-year rule, no annual RMDs required</td>
+          <td class="method">10-year rule WITH annual RMDs</td>
+          <td>Single Life (for annual RMDs when applicable)</td>
+        </tr>
+        <tr>
+          <td><strong>Non-Designated</strong></td>
+          <td class="method">5-year rule (empty by year 5)</td>
+          <td class="method">Remaining life expectancy of deceased</td>
+          <td>Single Life of decedent (reduced by 1)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Phase 3: Calculation & Output -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <span class="phase-label">Calculation &amp; Monitoring</span>
+      <span class="tag tag-auto">Automated</span>
+      <span class="tag tag-human">Human Review</span>
+    </div>
+    <div class="flow-row">
+      <div class="card process">
+        <div class="c-title">RMD Calculation</div>
+        <div class="c-desc">Prior year-end balance divided by applicable life expectancy factor. System applies the correct table and factor based on the classification path above. Outputs the dollar amount due for each account.</div>
+      </div>
+      <div class="card review">
+        <div class="c-title">Deadline Monitoring</div>
+        <div class="c-desc">Tracks distribution deadlines: annual RMD dates, 10-year exhaustion dates, 5-year exhaustion dates. Alerts team when accounts are approaching a deadline with insufficient distributions taken.</div>
+      </div>
+      <div class="card output">
+        <div class="c-title">Output Options</div>
+        <div class="c-desc">Per-account RMD schedule, compliance dashboard, client-facing distribution notices, and exception flags for accounts requiring manual review (ambiguous beneficiary status, missing data).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stack-note">
+    <div class="sn-title">Technology Stack</div>
+    <div class="sn-text">Microsoft Fabric (account data + custodian balances) → Power Automate (rules engine orchestration) → AI Builder (beneficiary classification where data is ambiguous) → Power BI (compliance dashboard + deadline tracking)</div>
+  </div>
+
+  <div class="talking-points">
+    <div class="tp-title">Key Questions for This Block</div>
+    <div class="tp-item">Are you using any RMD calculation software today, or is this fully manual?</div>
+    <div class="tp-item">Where do the input variables live (death date, beneficiary type, account type)?</div>
+    <div class="tp-item">How are you handling the SECURE 2.0 transition, especially for pre-2020 deaths?</div>
+    <div class="tp-item">How many inherited IRA accounts are under management?</div>
+    <div class="tp-item">Should the system calculate only, or also generate client-facing notices?</div>
+    <div class="tp-item">Who owns the compliance sign-off on these calculations today?</div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- COMBINED ARCHITECTURE                        -->
+<!-- ============================================ -->
+<div id="page-arch" class="page">
+  <h1 class="page-title">Combined Architecture</h1>
+  <p class="page-subtitle">Both use cases share the same foundational infrastructure. The architecture is designed so that each new use case plugs into the existing data and orchestration layer without rebuilding from scratch.</p>
+
+  <!-- Layer 1 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:#3d4a5c;">1</div>
+      <span class="phase-label">Data Layer</span>
+    </div>
+    <div class="flow-row">
+      <div class="card source">
+        <div class="c-title">Source Systems</div>
+        <div class="c-desc">Black Diamond, eMoney, Holistaplan, Salesforce, HubSpot, custodian feeds (Schwab, Fidelity, Pershing). These are Annex's existing systems of record.</div>
+      </div>
+      <div class="card process">
+        <div class="c-title">Microsoft Fabric</div>
+        <div class="c-desc">Central data lake. All source system feeds land here, normalized and queryable. This is the single layer both use cases (and future use cases) draw from. AmpliphI builds the architecture to interface with Fabric; Annex owns the data.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Layer 2 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:#e5a800;">2</div>
+      <span class="phase-label">Orchestration Layer</span>
+    </div>
+    <div class="flow-row">
+      <div class="card process">
+        <div class="c-title">Power Automate</div>
+        <div class="c-desc">Workflow orchestration. Triggers data pulls, executes matching and rules logic, routes exceptions, sends alerts. Each use case is a separate flow that shares the same data connectors.</div>
+      </div>
+      <div class="card decision">
+        <div class="c-title">AI Builder</div>
+        <div class="c-desc">Handles classification and extraction tasks where simple if/then rules aren't sufficient. Beneficiary classification from unstructured data, edge-case distribution matching, document parsing.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Layer 3 -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:#2e7d32;">3</div>
+      <span class="phase-label">Output Layer</span>
+    </div>
+    <div class="flow-row">
+      <div class="card output">
+        <div class="c-title">Dashboards &amp; Reports</div>
+        <div class="c-desc">Power BI dashboards for each use case. Reconciliation exception rates, RMD compliance status, deadline tracking. Accessible to operations and compliance teams.</div>
+      </div>
+      <div class="card review">
+        <div class="c-title">Human Review Queues</div>
+        <div class="c-desc">Teams-integrated exception queues. Prioritized items requiring human judgment. Resolution tracking and audit trail for compliance.</div>
+      </div>
+      <div class="card output">
+        <div class="c-title">Client Communications</div>
+        <div class="c-desc">Optional: auto-generated RMD notices, distribution confirmations, or advisor alerts. Can integrate with existing client communication workflows.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="connector"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+
+  <!-- Expansion -->
+  <div class="phase">
+    <div class="phase-header">
+      <div class="phase-num" style="background:#9e9e9e;">+</div>
+      <span class="phase-label">Future Use Cases</span>
+    </div>
+    <div class="flow-row">
+      <div class="card" style="border-left: 3px solid #9e9e9e; border-style: dashed; border-left-style: solid;">
+        <div class="c-title">Prospect Re-engagement</div>
+        <div class="c-desc">Original use case discussed: AI-driven outreach to prospects who had second meetings but never converted. Plugs into the same Fabric + Power Automate stack once the foundation is proven.</div>
+      </div>
+      <div class="card" style="border-left: 3px solid #9e9e9e; border-style: dashed; border-left-style: solid;">
+        <div class="c-title">Additional Compliance Workflows</div>
+        <div class="c-desc">The pattern established by distribution reconciliation (ingest, match, flag, review) applies to any audit-grade compliance process. Each new workflow reuses the same architecture.</div>
+      </div>
+      <div class="card" style="border-left: 3px solid #9e9e9e; border-style: dashed; border-left-style: solid;">
+        <div class="c-title">Copilot Studio Integration</div>
+        <div class="c-desc">Once agentic workflows are running in Power Automate, natural language interfaces via Copilot Studio become a natural next step for advisor-facing queries.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="talking-points">
+    <div class="tp-title">Architecture Framing</div>
+    <div class="tp-item">AmpliphI builds the architecture layer. Annex owns the data and the execution environment.</div>
+    <div class="tp-item">Both use cases share infrastructure: solve one, and the second is incremental, not a rebuild.</div>
+    <div class="tp-item">Recommend starting with distribution reconciliation (simpler rule set, faster time-to-value, builds internal trust).</div>
+    <div class="tp-item">RMD workflow layers on top of the same foundation once the team is comfortable with the pattern.</div>
+    <div class="tp-item">Every future use case follows the same plug-in model: connect data, define rules, route exceptions.</div>
+  </div>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
